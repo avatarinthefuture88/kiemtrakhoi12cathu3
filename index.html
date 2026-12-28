@@ -2266,7 +2266,7 @@ const STUDENT_PASSWORD = '12345678';
         "code": "",
         "statements": [
             {
-                "text": "Thẻ <video> và <audio> có các thuộc tính cơ bản như src, width, height, và có thể sử dụng thẻ <source> để chỉ định nhiều định dạng khác nhau.",
+                "text": "Thẻ <video> có các thuộc tính cơ bản như src, width, height, và có thể sử dụng thẻ <source> để chỉ định nhiều định dạng khác nhau.",
                 "correct": true
             },
             {
@@ -2906,7 +2906,8 @@ if (examConfig.singleAttemptPerAccount && isAccountCompletedCurrentExam({ userna
                 const extraTf = shuffleArray(tfBank.filter(q => !usedTf.has(q.id))).slice(0, examConfig.tfCount - p2Raw.length);
                 p2Raw = p2Raw.concat(extraTf);
             }
-            const p2 = shuffleArray(p2Raw.slice(0, Math.min(examConfig.tfCount, tfBank.length)));
+            // Giữ đúng thứ tự ma trận: Câu 13 = Bài 8, 14 = Bài 10, 15 = Bài 12, 16 = Bài 14
+            const p2 = p2Raw.slice(0, Math.min(examConfig.tfCount, tfBank.length));
             const p3 = essayBank.slice(0, Math.min(examConfig.essayCount, essayBank.length));
 
             const initP3 = {};
