@@ -2613,7 +2613,8 @@ if (e) essayBank = e;
 } catch (err) {}
 if (Array.isArray(window.DE_PHAN3) && window.DE_PHAN3.length) essayBank = window.DE_PHAN3;
 try {
-submissions = JSON.parse(localStorage.getItem(STORAGE_KEYS.SUBMISSIONS) || '[]');
+submissions = [];
+localStorage.removeItem(STORAGE_KEYS.SUBMISSIONS);
 deletedSubmissionIds = new Set(JSON.parse(localStorage.getItem(STORAGE_KEYS.DELETED_IDS) || '[]'));
 } catch (err) { submissions = []; }
 }
@@ -3170,7 +3171,7 @@ if (examConfig.singleAttemptPerAccount && isAccountCompletedCurrentExam({ userna
             let p2ItemsOk = 0;
             let p2Score = 0;
             const unitTf = currentExam.part2.length ? examConfig.tfPoints / currentExam.part2.length : 0;
-            const ratios = [0, 0.1, 0.25, 0.5, 1.0];
+            const ratios = [0, 0.25, 0.5, 0.75, 1.0]; // mỗi ý đúng 0,25 điểm
             currentExam.part2.forEach((q, i) => {
                 let m = 0;
                 const ans = currentExam.answersPart2[i] || {};
@@ -3228,7 +3229,7 @@ if (examConfig.singleAttemptPerAccount && isAccountCompletedCurrentExam({ userna
             };
 
             submissions.unshift(record);
-            localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(submissions));
+            localStorage.removeItem(STORAGE_KEYS.SUBMISSIONS);
             if (currentExam.studentUsername) {
                 const idx = studentAccounts.findIndex(a => a.username.toLowerCase() === currentExam.studentUsername.toLowerCase());
                 if (idx !== -1) {
@@ -3439,7 +3440,7 @@ document.getElementById('sync-status-msg').textContent = ok ? 'Đã gửi kết 
             const p3 = parseFloat(document.getElementById('grade-essay-score-input').value) || 0;
             sub.p3Score = p3.toFixed(2);
             sub.score = (parseFloat(sub.p1Score || 0) + parseFloat(sub.p2Score || 0) + p3).toFixed(2);
-            localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(submissions));
+            localStorage.removeItem(STORAGE_KEYS.SUBMISSIONS);
             await syncSubmissionToSheet(sub);
             closeModal('modal-grade-essay');
             renderScoresTable();
@@ -3450,7 +3451,7 @@ document.getElementById('sync-status-msg').textContent = ok ? 'Đã gửi kết 
             deletedSubmissionIds.add(id);
             localStorage.setItem(STORAGE_KEYS.DELETED_IDS, JSON.stringify(Array.from(deletedSubmissionIds).slice(-500)));
             submissions = submissions.filter(s => s.id !== id);
-            localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(submissions));
+            localStorage.removeItem(STORAGE_KEYS.SUBMISSIONS);
             renderScoresTable();
         }
         function openDeleteAllScoresModal() { document.getElementById('modal-delete-scores').classList.remove('hidden'); }
@@ -3459,7 +3460,7 @@ document.getElementById('sync-status-msg').textContent = ok ? 'Đã gửi kết 
             ids.forEach(id => deletedSubmissionIds.add(id));
             localStorage.setItem(STORAGE_KEYS.DELETED_IDS, JSON.stringify(Array.from(deletedSubmissionIds).slice(-500)));
             submissions = [];
-            localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, '[]');
+            localStorage.removeItem(STORAGE_KEYS.SUBMISSIONS);
             closeModal('modal-delete-scores'); renderScoresTable(); showToast('Đã xóa toàn bộ bảng điểm!', 'success');
         }
         function exportScoresToExcel() {
@@ -3505,7 +3506,7 @@ document.getElementById('sync-status-msg').textContent = ok ? 'Đã gửi kết 
             try {
                 const raw = document.getElementById('import-code-input').value.trim().replace(/^TIN12#/, '');
                 const rec = JSON.parse(decodeURIComponent(escape(atob(raw))));
-                if (!submissions.some(s => s.id === rec.id)) { submissions.unshift(rec); localStorage.setItem(STORAGE_KEYS.SUBMISSIONS, JSON.stringify(submissions)); }
+                if (!submissions.some(s => s.id === rec.id)) { submissions.unshift(rec); localStorage.removeItem(STORAGE_KEYS.SUBMISSIONS); }
                 closeModal('modal-import-code'); renderScoresTable(); showToast('Đã nhập điểm từ mã dự phòng!', 'success');
             } catch (err) { showToast('Mã không hợp lệ!', 'error'); }
         }
